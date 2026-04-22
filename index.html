@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>穿西装的椅子 · 椅子人格测试</title>
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5efe8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            color: #2e241e;
+        }
+
+        .app-wrapper {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+            background: rgba(255, 255, 245, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 6px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border: 1px solid rgba(220, 200, 180, 0.3);
+        }
+
+        .view {
+            padding: 28px 20px 32px;
+            transition: opacity 0.25s;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .hero {
+            text-align: center;
+        }
+
+        .chair-icon {
+            font-size: 72px;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 8px 12px rgba(90, 60, 40, 0.1));
+        }
+
+        h1 {
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #3b2c1e;
+            margin-bottom: 6px;
+            text-shadow: 2px 2px 0 rgba(255, 245, 235, 0.8);
+        }
+
+        .subhead {
+            font-size: 16px;
+            color: #7a6854;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #d9c8b8;
+            padding-bottom: 18px;
+            font-style: italic;
+        }
+
+        .novel-tag {
+            background: #2e241e;
+            color: #f3ede5;
+            padding: 8px 18px;
+            border-radius: 60px;
+            font-size: 15px;
+            font-weight: 500;
+            display: inline-block;
+            margin-bottom: 28px;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 0 #1a1410;
+        }
+
+        .desc-text {
+            background: #e7ddd2;
+            padding: 18px 16px;
+            border-radius: 28px;
+            margin: 20px 0 28px;
+            color: #3f2e20;
+            font-size: 15px;
+            line-height: 1.5;
+            border-left: 6px solid #b28b6f;
+            text-align: left;
+        }
+
+        .btn {
+            background: #2e241e;
+            border: none;
+            color: #fbf3e9;
+            font-weight: 600;
+            font-size: 20px;
+            padding: 18px 24px;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #1a1410;
+            transition: all 0.1s ease;
+            border: 1px solid #5f4d3c;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #1a1410;
+        }
+
+        .btn.secondary {
+            background: #d6c9bc;
+            color: #2e241e;
+            box-shadow: 0 6px 0 #b09b88;
+            border-color: #b7a18c;
+            font-size: 18px;
+        }
+
+        .quiz-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .progress-badge {
+            background: #d4c3b3;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #2b1f16;
+        }
+
+        .progress-bar-container {
+            background: #e1d4c8;
+            height: 8px;
+            border-radius: 20px;
+            margin: 8px 0 24px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #5f4230;
+            height: 8px;
+            width: 0%;
+            border-radius: 20px;
+            transition: width 0.2s;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 680;
+            line-height: 1.4;
+            margin-bottom: 32px;
+            color: #34271c;
+            min-height: 4.2rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            background: #fefaf5;
+            border: 2px solid #cfbcab;
+            border-radius: 40px;
+            padding: 18px 22px;
+            font-size: 17px;
+            font-weight: 500;
+            color: #3f2e20;
+            text-align: left;
+            box-shadow: 0 4px 0 #b7a18c;
+            transition: all 0.1s;
+            cursor: pointer;
+            line-height: 1.4;
+            backdrop-filter: blur(4px);
+        }
+
+        .option-btn.selected {
+            background: #2e241e;
+            border-color: #2e241e;
+            color: #f6eee6;
+            box-shadow: 0 4px 0 #1a1410;
+            transform: translateY(2px);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            background: #e7ddd2;
+            border: none;
+            padding: 16px 0;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 18px;
+            color: #3f2e20;
+            box-shadow: 0 5px 0 #c1b0a0;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid #cdbbaa;
+        }
+
+        .nav-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b09b88;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            box-shadow: 0 5px 0 #c1b0a0;
+            pointer-events: none;
+        }
+
+        .result-card {
+            text-align: center;
+        }
+
+        .chair-big {
+            font-size: 80px;
+            margin: 10px 0 6px;
+        }
+
+        .personality-name {
+            font-size: 42px;
+            font-weight: 800;
+            color: #2b1c0e;
+            line-height: 1.2;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .dimension-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 16px;
+            margin: 18px 0 20px;
+        }
+
+        .dim-badge {
+            background: #d9cbbe;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #2e1f13;
+        }
+
+        .description-box {
+            background: #efe5db;
+            padding: 22px 18px;
+            border-radius: 32px;
+            margin: 18px 0 26px;
+            font-size: 16px;
+            line-height: 1.6;
+            text-align: left;
+            border: 1px solid #cfbbaa;
+        }
+
+        .book-cta {
+            background: #2e241e;
+            color: #eeded0;
+            padding: 18px;
+            border-radius: 30px;
+            margin: 10px 0 20px;
+            font-weight: 500;
+        }
+
+        .footer-note {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #9a8879;
+        }
+
+        .privacy-note {
+            font-size: 12px;
+            color: #b8a99a;
+            margin-top: 16px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper">
+    <!-- 开始视图 -->
+    <div id="startView" class="view">
+        <div class="hero">
+            <div class="chair-icon">🪑👔</div>
+            <h1>穿西装的椅子</h1>
+            <div class="subhead">SIT LIKE A GENTLEMAN</div>
+            <div class="novel-tag">⚡ 椅子人格测试 ⚡</div>
+            <div class="desc-text">
+                “每一把椅子，都有它的脾气。<br>正如你，也有独属的坐姿灵魂。”<br><br>
+                12道情景题 · 测出你的「椅子型人格」<br>
+                西装椅、懒人沙发、先锋单椅……<br>
+                哪一把藏着你的真我？
+            </div>
+            <button class="btn" id="startBtn">⟳ 开始测试</button>
+            <div class="footer-note">同名小说《穿西装的椅子》· 即将上架</div>
+            <div class="privacy-note">✋ 继续测试即表示同意匿名收集测试数据，仅用于统计分析。</div>
+        </div>
+    </div>
+
+    <!-- 测试视图 -->
+    <div id="quizView" class="view hidden">
+        <div class="quiz-header">
+            <span class="progress-badge" id="questionCounter">1/12</span>
+            <span style="font-size: 28px;">🪑</span>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-fill" id="progressFill" style="width: 8.3%;"></div>
+        </div>
+        <div id="questionDisplay" class="question-text">加载中...</div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn" disabled>← 上一题</button>
+            <button class="nav-btn" id="nextBtn">下一题 →</button>
+        </div>
+        <div style="margin-top: 16px; text-align: right; opacity: 0.6; font-size: 14px;" id="hintMsg"></div>
+    </div>
+
+    <!-- 结果视图 -->
+    <div id="resultView" class="view hidden">
+        <div class="result-card">
+            <div class="chair-big" id="resultEmoji">🪑✨</div>
+            <div class="personality-name" id="resultName">西装椅</div>
+            <div class="dimension-tags" id="dimensionTags"></div>
+            <div class="description-box" id="resultDesc">
+                你沉稳而讲究，如同量身剪裁的西装。经典、得体，自带气场。
+            </div>
+            <div class="book-cta">
+                《穿西装的椅子》<br>一部关于选择、姿态与自我的都市寓言
+            </div>
+            <button class="btn secondary restart-btn" id="restartFromResult">🔄 再测一次</button>
+            <button class="btn secondary" id="backToStartFromResult">🏠 返回首页</button>
+            <div class="footer-note">分享给你的椅子同类 🪑</div>
+            <div class="privacy-note">您的测试结果已匿名记录，感谢参与。</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        // ---------- Supabase 初始化 (已填入您的信息) ----------
+        const SUPABASE_URL = 'https://xcqskhyefstxpzdthssn.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhjcXNraHllZnN0eHB6ZHRoc3NuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4NTgzMDcsImV4cCI6MjA5MjQzNDMwN30.ewFrmtEvkCDXQ4h6mX2pkLiS944MCjZLF-RVgoW7gNQ';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ---------- 维度定义 ----------
+        const questions = [
+            { text: "重要会议即将开始，你会下意识选择？", options: ["线条利落的皮质老板椅 🪑", "柔软慵懒的布艺沙发 🛋️"], dimension: 0, direction: [1, -1] },
+            { text: "朋友邀你去一家复古书店，你更想坐？", options: ["硬木雕花扶手椅 📖", "可以陷进去的懒人豆袋 🫘"], dimension: 0, direction: [1, -1] },
+            { text: "在家阅读时，哪把椅子更让你专注？", options: ["高背硬质阅读椅 🪑", "带脚凳的躺椅 🦶"], dimension: 0, direction: [1, -1] },
+            { text: "挑选新椅子，你第一眼看重？", options: ["实木与皮革的经典组合 🌳", "亚克力或金属的前卫设计 ✨"], dimension: 1, direction: [1, -1] },
+            { text: "哪种椅子造型更让你心动？", options: ["温莎椅般的优雅弧线 🎻", "解构主义的不规则形态 🌀"], dimension: 1, direction: [1, -1] },
+            { text: "你更欣赏一把椅子具备？", options: ["百年工艺的沉淀感 🕰️", "概念艺术的未来气息 🚀"], dimension: 1, direction: [1, -1] },
+            { text: "在咖啡馆，你通常偏爱哪个位置？", options: ["角落的单人沙发 🤫", "中央的长桌高脚椅 🗣️"], dimension: 2, direction: [1, -1] },
+            { text: "椅子对你而言更像？", options: ["独自沉思的庇护所 🌙", "与朋友畅谈的社交岛 🎉"], dimension: 2, direction: [1, -1] },
+            { text: "哪种场景更让你放松？", options: ["一人一椅一本书 📚", "围坐聊天，椅子紧挨 👥"], dimension: 2, direction: [1, -1] },
+            { text: "安排座位时，你习惯？", options: ["提前规划，井井有条 🗂️", "随性而为，看当时心情 🎲"], dimension: 3, direction: [1, -1] },
+            { text: "对于房间椅子的摆放，你更偏向？", options: ["对称整齐，一目了然 📐", "错落有致，自由组合 🖼️"], dimension: 3, direction: [1, -1] },
+            { text: "旅行选座，你通常会？", options: ["提前线上选好靠窗位 🪟", "到机场/车站再随缘 🎫"], dimension: 3, direction: [1, -1] }
+        ];
+
+        const TOTAL_QS = questions.length;
+
+        const personalityMap = {
+            "FTIJ": { name: "西装椅", emoji: "👔🪑", desc: "你是穿西装的椅子本椅！正式、传统、内敛且有条不紊。经典剪裁般的严谨，在人群中自带沉稳气场。如同小说主角——体面之下，暗藏锋芒。" },
+            "FTIP": { name: "绅士扶手椅", emoji: "🎩🪑", desc: "优雅而随性，你像一把考究的翼背扶手椅。骨子里讲究，但保留一分松弛。经典中带着自在，是书房里最迷人的存在。" },
+            "FTEJ": { name: "董事椅", emoji: "📋🪑", desc: "兼具外向与决断力，你是会议室里那把高背董事椅。传统框架下善于主导，沉稳又有号召力。西装革履，运筹帷幄。" },
+            "FTEP": { name: "俱乐部沙发", emoji: "🥃🪑", desc: "传统而善交际，你像绅士俱乐部里的皮沙发。经典、包容、欢迎每一个故事。既有老派格调，又充满人情温度。" },
+            "FNIJ": { name: "设计师单椅", emoji: "🎨🪑", desc: "正式却拥抱创新，如同大师设计的经典单椅。在规则中寻求突破，内省而富有规划。你的西装，总藏着一点设计感。" },
+            "FNIP": { name: "先锋休闲椅", emoji: "🌀🪑", desc: "你是一把打破常规的休闲椅。正式的外表下是创意的灵魂，喜欢独处但也享受灵光乍现。既酷又松弛。" },
+            "FNEJ": { name: "创意总监椅", emoji: "💡🪑", desc: "正式且外向，引领创新的潮流。你就像创意工作室的那把标志性椅子——有派头，有想法，善于带动氛围。" },
+            "FNEP": { name: "模块化沙发", emoji: "🧩🪑", desc: "自由、善变、正式中透着玩心。你像可以随意组合的模块沙发，创新又合群。西装？可以穿得很解构。" },
+            "CTIJ": { name: "经典休闲椅", emoji: "🌿🪑", desc: "休闲但不失经典，你是一把让人放松的温莎椅。内向而井井有条，在舒适区里自得其乐。舒适，就是你的西装。" },
+            "CTIP": { name: "懒人阅读椅", emoji: "📖🪑", desc: "随性、传统、喜欢独处。像角落里的老式安乐椅，裹着毛毯，自在翻书。不追逐潮流，只忠于自己的节奏。" },
+            "CTEJ": { name: "家庭餐椅", emoji: "🍽️🪑", desc: "休闲而传统，却乐于与人相伴。你像家里那把用了很久的餐椅，承载欢声笑语，温暖有序。" },
+            "CTEP": { name: "花园秋千椅", emoji: "🌻🪑", desc: "休闲、外向、自由感知。你如同庭院里的秋千椅，随性摇摆，享受阳光与交谈。舒服，就是最好的姿态。" },
+            "CNIJ": { name: "极简工作椅", emoji: "⚙️🪑", desc: "休闲现代，内敛有计划。你是一把符合人体工学的极简椅，外表轻松，内在逻辑清晰。用最舒服的方式保持高效。" },
+            "CNIP": { name: "懒人沙发", emoji: "🛌🪑", desc: "彻底随性、创新、享受独处。你是那只著名的懒人沙发——想怎么瘫就怎么瘫。世界需要你的松弛感。" },
+            "CNEJ": { name: "吧台高脚椅", emoji: "🍸🪑", desc: "休闲而外向，带点摩登判断力。你像酒吧里的高脚椅，轻松交谈，却也保持自己的姿态。微醺的社交家。" },
+            "CNEP": { name: "露营折叠椅", emoji: "⛺🪑", desc: "随性、创新、热爱人群与自由。走到哪坐到哪，你是露营地上的折叠椅——轻便、好玩、不拘一格。" }
+        };
+        const defaultPersonality = { name: "神秘椅", emoji: "🪑❓", desc: "你的椅子人格独特又难以归类，就像一把未命名的设计孤品。或许你就是《穿西装的椅子》里那个打破规则的人。" };
+
+        // ---------- 状态 ----------
+        let currentIndex = 0;
+        let answers = new Array(TOTAL_QS).fill(null);
+        
+        const startView = document.getElementById('startView');
+        const quizView = document.getElementById('quizView');
+        const resultView = document.getElementById('resultView');
+        const startBtn = document.getElementById('startBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const questionDisplay = document.getElementById('questionDisplay');
+        const optionsDiv = document.getElementById('optionsContainer');
+        const questionCounter = document.getElementById('questionCounter');
+        const progressFill = document.getElementById('progressFill');
+        const hintMsg = document.getElementById('hintMsg');
+        const resultName = document.getElementById('resultName');
+        const resultEmoji = document.getElementById('resultEmoji');
+        const resultDesc = document.getElementById('resultDesc');
+        const dimensionTags = document.getElementById('dimensionTags');
+        const restartFromResult = document.getElementById('restartFromResult');
+        const backToStartFromResult = document.getElementById('backToStartFromResult');
+
+        function showView(viewName) {
+            startView.classList.add('hidden');
+            quizView.classList.add('hidden');
+            resultView.classList.add('hidden');
+            if (viewName === 'start') startView.classList.remove('hidden');
+            if (viewName === 'quiz') quizView.classList.remove('hidden');
+            if (viewName === 'result') resultView.classList.remove('hidden');
+        }
+
+        function resetTest() {
+            currentIndex = 0;
+            answers = new Array(TOTAL_QS).fill(null);
+            renderQuestionByIndex();
+            updateProgressAndNav();
+        }
+
+        function calculateScores() {
+            const scores = [0, 0, 0, 0];
+            for (let i = 0; i < TOTAL_QS; i++) {
+                const ans = answers[i];
+                if (!ans) continue;
+                const q = questions[i];
+                const dim = q.dimension;
+                const dir = (ans === 'A') ? q.direction[0] : q.direction[1];
+                scores[dim] += dir;
+            }
+            return scores;
+        }
+
+        function getTypeFromScores(scores) {
+            const letter0 = scores[0] >= 0 ? 'F' : 'C';
+            const letter1 = scores[1] >= 0 ? 'T' : 'N';
+            const letter2 = scores[2] >= 0 ? 'I' : 'E';
+            const letter3 = scores[3] >= 0 ? 'J' : 'P';
+            return letter0 + letter1 + letter2 + letter3;
+        }
+
+        function getDimensionLabels(scores) {
+            const dims = [
+                { pos: '正式 F', neg: '休闲 C', val: scores[0] },
+                { pos: '传统 T', neg: '创新 N', val: scores[1] },
+                { pos: '内向 I', neg: '外向 E', val: scores[2] },
+                { pos: '判断 J', neg: '感知 P', val: scores[3] }
+            ];
+            return dims.map(d => d.val >= 0 ? d.pos : d.neg);
+        }
+
+        // 数据上报至 Supabase
+        async function reportToSupabase(scores, typeCode, personalityName) {
+            const payload = {
+                type_code: typeCode,
+                personality: personalityName,
+                answers: answers,
+                scores: {
+                    FvsC: scores[0],
+                    TvsN: scores[1],
+                    IvsE: scores[2],
+                    JvsP: scores[3]
+                },
+                user_agent: navigator.userAgent,
+                screen_size: `${window.innerWidth}x${window.innerHeight}`
+            };
+
+            const { error } = await supabase
+                .from('test_results')
+                .insert([payload]);
+
+            if (error) {
+                console.warn('数据上报失败:', error.message);
+            } else {
+                console.log('✅ 测试结果已匿名记录');
+            }
+        }
+
+        function showResult() {
+            const scores = calculateScores();
+            const typeKey = getTypeFromScores(scores);
+            const personality = personalityMap[typeKey] || defaultPersonality;
+            
+            resultName.textContent = personality.name;
+            resultEmoji.textContent = personality.emoji;
+            resultDesc.textContent = personality.desc;
+            
+            const labels = getDimensionLabels(scores);
+            dimensionTags.innerHTML = labels.map(l => `<span class="dim-badge">${l}</span>`).join('');
+            
+            showView('result');
+            
+            // 上报数据
+            reportToSupabase(scores, typeKey, personality.name);
+        }
+
+        function renderQuestionByIndex() {
+            const q = questions[currentIndex];
+            questionDisplay.textContent = q.text;
+            
+            const selected = answers[currentIndex];
+            let html = '';
+            q.options.forEach((opt, idx) => {
+                const letter = idx === 0 ? 'A' : 'B';
+                const selectedClass = (selected === letter) ? 'selected' : '';
+                html += `<div class="option-btn ${selectedClass}" data-opt="${letter}">${opt}</div>`;
+            });
+            optionsDiv.innerHTML = html;
+            
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const opt = btn.dataset.opt;
+                    answers[currentIndex] = opt;
+                    document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    hintMsg.textContent = `已选 ${opt}`;
+                });
+            });
+            
+            hintMsg.textContent = selected ? `已选 ${selected}` : '请选择一个选项';
+        }
+
+        function updateProgressAndNav() {
+            const progress = ((currentIndex + 1) / TOTAL_QS) * 100;
+            progressFill.style.width = progress + '%';
+            questionCounter.textContent = `${currentIndex + 1}/${TOTAL_QS}`;
+            prevBtn.disabled = (currentIndex === 0);
+            if (currentIndex === TOTAL_QS - 1) {
+                nextBtn.textContent = '✨ 查看结果';
+            } else {
+                nextBtn.textContent = '下一题 →';
+            }
+        }
+
+        function handleNext() {
+            if (answers[currentIndex] === null) {
+                hintMsg.textContent = '👆 请先选择一个选项';
+                return;
+            }
+            if (currentIndex === TOTAL_QS - 1) {
+                if (answers.every(a => a !== null)) {
+                    showResult();
+                } else {
+                    alert('请回答完所有题目～');
+                }
+            } else {
+                currentIndex++;
+                renderQuestionByIndex();
+                updateProgressAndNav();
+            }
+        }
+
+        function handlePrev() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestionByIndex();
+                updateProgressAndNav();
+            }
+        }
+
+        function init() {
+            startBtn.addEventListener('click', () => {
+                resetTest();
+                showView('quiz');
+            });
+            prevBtn.addEventListener('click', handlePrev);
+            nextBtn.addEventListener('click', handleNext);
+            restartFromResult.addEventListener('click', () => {
+                resetTest();
+                showView('quiz');
+            });
+            backToStartFromResult.addEventListener('click', () => {
+                showView('start');
+            });
+            renderQuestionByIndex();
+            updateProgressAndNav();
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
